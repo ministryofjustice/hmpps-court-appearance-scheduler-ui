@@ -27,9 +27,17 @@ import { AuthorisedRoles } from './middleware/permissions/populateUserPermission
 import PrisonerImageController from './routes/prisonerImageController'
 import { handleApiError } from './middleware/validation/handleApiError'
 import { permissionsMiddleware } from './middleware/permissions/permissionsMiddleware'
+import { AccessibilityStatementRoutes } from './routes/accessibility-statement/routes'
 
 export default function createApp(services: Services): express.Application {
   const app = express()
+
+  const frontendComponentsMiddleware = getFrontendComponents({
+    logger,
+    requestOptions: { includeSharedData: true },
+    componentApiConfig: config.apis.componentApi,
+    dpsUrl: config.serviceUrls.digitalPrison,
+  })
 
   app.set('json spaces', 2)
   app.set('trust proxy', true)
@@ -46,19 +54,12 @@ export default function createApp(services: Services): express.Application {
   app.get('*any', auditPageViewMiddleware(services.auditService))
   app.post('*any', auditApiCallMiddleware(services.auditService))
 
-  app.get(
-    '/auth-error',
-    getFrontendComponents({
-      logger,
-      requestOptions: { includeSharedData: true },
-      componentApiConfig: config.apis.componentApi,
-      dpsUrl: config.serviceUrls.digitalPrison,
-    }),
-    (_req, res) => {
-      res.status(401)
-      return res.render('autherror')
-    },
-  )
+  app.get('/auth-error', frontendComponentsMiddleware, (_req, res) => {
+    res.status(401)
+    return res.render('autherror')
+  })
+
+  app.use('/accessibility-statement', frontendComponentsMiddleware, AccessibilityStatementRoutes())
 
   app.use(
     authorisationMiddleware([
@@ -69,15 +70,7 @@ export default function createApp(services: Services): express.Application {
   app.use(setUpCsrf())
   app.use(setUpCurrentUser())
 
-  app.get(
-    /(.*)/,
-    getFrontendComponents({
-      logger,
-      requestOptions: { includeSharedData: true },
-      componentApiConfig: config.apis.componentApi,
-      dpsUrl: config.serviceUrls.digitalPrison,
-    }),
-  )
+  app.get(/(.*)/, frontendComponentsMiddleware)
 
   app.use((_req, res, next) => {
     res.notFound = () => res.status(404).render('pages/not-found')
