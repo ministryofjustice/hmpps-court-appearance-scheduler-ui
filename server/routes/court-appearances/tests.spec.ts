@@ -82,7 +82,7 @@ test.describe('/court-appearances', () => {
 
     await verifyAuditEvents([
       {
-        what: 'PAGE_VIEW',
+        what: 'PAGE_VIEW__BROWSE_COURT_APPEARANCES',
         subjectType: 'SEARCH_TERM',
         subjectId: 'test',
         details: expect.stringContaining(

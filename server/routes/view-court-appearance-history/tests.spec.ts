@@ -81,8 +81,9 @@ test.describe('/view-court-appearance-history', () => {
 
     await verifyAuditEvents([
       {
-        what: 'PAGE_VIEW',
-        subjectType: 'NOT_APPLICABLE',
+        what: 'PAGE_VIEW__VIEW_COURT_APPEARANCE_HISTORY',
+        subjectType: 'PRISONER_ID',
+        subjectId: prisonNumber,
         details: expect.stringContaining(`"pageName":"VIEW_COURT_APPEARANCE_HISTORY","activeCaseLoadId":"LEI"`),
         service: 'hmpps-court-appearance-scheduler-ui',
         who: 'USER1',
